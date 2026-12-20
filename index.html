@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111315">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IRON TRACK">
+<link rel="manifest" href="manifest.webmanifest">
+<title>IRON TRACK</title>
+<style>
+:root{color-scheme:dark;--bg:#0d0f10;--panel:#171a1c;--panel2:#202426;--line:#303638;--text:#f4f5f5;--muted:#9ba5a7;--accent:#ff762e;--green:#69d49a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:88px}
+header{padding:22px 18px 14px;background:linear-gradient(145deg,#191d1f,#101213);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{font-size:24px;font-weight:900;letter-spacing:2px}.brand span{color:var(--accent)}.sub{font-size:11px;color:var(--muted);letter-spacing:2px;margin-top:3px}
+main{max-width:760px;margin:auto;padding:16px}.page{display:none}.page.active{display:block}
+h1{font-size:24px;margin:6px 0 16px}h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:var(--panel2);border-radius:12px;padding:13px}.stat b{display:block;font-size:23px;margin-top:5px}.accent{color:var(--accent)}
+button,select,input,textarea{font:inherit}button{border:0;border-radius:11px;padding:12px 14px;background:var(--accent);color:#17100b;font-weight:800;cursor:pointer}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.ghost{background:transparent;color:var(--muted);padding:8px}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#141718f5;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:10}
+.tabs button{background:transparent;color:var(--muted);padding:8px 2px;font-size:11px}.tabs button.active{color:var(--accent)}.tabs span{display:block;font-size:19px;margin-bottom:3px}
+.exercise{padding:13px 0;border-top:1px solid var(--line)}.exercise:first-of-type{border-top:0}.exercise-head{display:flex;justify-content:space-between;gap:8px;align-items:center}.exercise-name{font-weight:750}.tag{font-size:11px;color:var(--accent);background:#3a2419;padding:5px 8px;border-radius:20px;white-space:nowrap}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.field label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.field input,.field select,textarea{width:100%;background:#0e1112;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:10px;min-width:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.full{width:100%}.bar{height:9px;background:#303638;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);width:0}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px 5px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-weight:600}
+canvas{width:100%;height:190px;background:#101314;border-radius:10px}
+.notice{font-size:12px;color:var(--muted);line-height:1.5}.empty{padding:24px;text-align:center;color:var(--muted)}
+@media(min-width:650px){main{padding:24px}.fields{max-width:520px}}
+</style>
+</head>
+<body>
+<header><div class="brand">IRON <span>TRACK</span></div><div class="sub">TRAIN · TRACK · IMPROVE</div></header>
+<main>
+<section id="home" class="page active">
+<h1>Dashboard</h1>
+<div class="grid">
+<div class="stat"><div class="small">TRAININGSEINHEITEN</div><b id="totalSessions">0</b><div class="small">gespeichert</div></div>
+<div class="stat"><div class="small">ARBEITSSÄTZE</div><b id="totalSets">0</b><div class="small">dokumentiert</div></div>
+<div class="stat"><div class="small">LETZTES TRAINING</div><b id="lastWorkout">–</b><div class="small">Datum</div></div>
+<div class="stat"><div class="small">AKTUELLE WOCHE</div><b id="weekSessions">0/3</b><div class="small">Einheiten</div></div>
+</div>
+<div class="card"><h2>Dein nächstes Training</h2><p id="nextWorkout" class="muted">Training A · Ganzkörper</p><button onclick="showPage('train')">Training starten</button></div>
+<div class="card"><h2>Letzte Aktivitäten</h2><div id="recent" class="empty">Noch keine Trainings gespeichert.</div></div>
+<div class="card"><h2>Trainingsprinzip</h2><p class="notice">Doppelte Progression: Steigere zuerst die Wiederholungen innerhalb des Zielbereichs. Erhöhe das Gewicht erst, wenn alle Arbeitssätze die obere Grenze bei sauberer Technik und passender RIR erreichen.</p></div>
+</section>
+<section id="train" class="page">
+<h1>Training</h1>
+<div class="card">
+<div class="fields">
+<div class="field"><label>TRAININGSTAG</label><select id="planSelect" onchange="renderPlan()"><option value="A">A · Montag</option><option value="B">B · Mittwoch</option><option value="C">C · Freitag</option></select></div>
+<div class="field"><label>DATUM</label><input id="workoutDate" type="date"></div>
+<div class="field"><label>DAUER (MIN.)</label><input id="duration" type="number" min="1" placeholder="75"></div>
+</div></div>
+<div class="card"><div class="exercise-head"><h2 id="planTitle">Training A</h2><span class="tag">Ganzkörper</span></div><div id="exerciseList"></div><div class="actions"><button class="full" onclick="saveWorkout()">Training speichern</button></div></div>
+<p class="notice">Erfasse pro Übung die tatsächlich ausgeführten Arbeitssätze. Aufwärmsätze werden nicht mitgezählt. Gewicht bei einarmigen/alternierenden Übungen pro Hantel notieren.</p>
+</section>
+<section id="stats" class="page">
+<h1>Auswertung</h1>
+<div class="card"><h2>Kraftentwicklung</h2><div class="field"><label>ÜBUNG AUSWÄHLEN</label><select id="chartExercise" onchange="drawChart()"></select></div><canvas id="chart" width="700" height="230"></canvas><div class="small">Geschätztes 1RM nach Epley (Gewicht × (1 + Wiederholungen/30)); nur als Trendindikator.</div></div>
+<div class="card"><h2>Trainingsvolumen</h2><div id="volume"></div></div>
+<div class="card"><h2>Trainingshistorie</h2><div id="history"></div></div>
+</section>
+<section id="profile" class="page">
+<h1>Daten & Einstellungen</h1>
+<div class="card"><h2>Körperdaten</h2><div class="fields"><div class="field"><label>GEWICHT (KG)</label><input id="bodyWeight" type="number" step=".1" placeholder="z. B. 82.5"></div><div class="field"><label>KÖRPERUMFANG (CM)</label><input id="waist" type="number" step=".1" placeholder="z. B. 94"></div><div class="field"><label>SCHLAF (STD.)</label><input id="sleep" type="number" step=".5" placeholder="7.5"></div></div><div class="actions"><button onclick="saveBody()">Körperdaten speichern</button></div><div id="bodyHistory" class="small" style="margin-top:12px"></div></div>
+<div class="card"><h2>Datensicherung</h2><p class="notice">Deine Daten bleiben auf diesem Gerät. Exportiere regelmäßig eine Sicherung und bewahre sie sicher auf.</p><div class="actions"><button onclick="exportData()">Daten exportieren</button><label class="secondary" style="display:inline-block;padding:12px 14px;border-radius:11px;border:1px solid var(--line);font-weight:700">Importieren<input type="file" accept="application/json" onchange="importData(event)" hidden></label></div></div>
+<div class="card"><h2>Datenspeicherung</h2><p class="notice">IRON TRACK speichert Trainingsdaten in diesem Browser auf diesem Gerät (localStorage). Browserdaten löschen oder ein Gerätewechsel kann Daten entfernen. Exportiere deshalb regelmäßig eine Sicherung. Noch keine Cloud-Synchronisierung.</p><button class="secondary" onclick="clearData()">Alle lokalen Daten löschen</button></div>
+</section>
+</main>
+<nav class="tabs">
+<button class="active" data-page="home" onclick="showPage('home')"><span>⌂</span>Übersicht</button>
+<button data-page="train" onclick="showPage('train')"><span>＋</span>Training</button>
+<button data-page="stats" onclick="showPage('stats')"><span>▥</span>Analyse</button>
+<button data-page="profile" onclick="showPage('profile')"><span>◉</span>Profil</button>
+</nav>
+<script>
+const plans={
+A:[["Bankdrücken Langhantel",3,6,10,"Brust"],["Rudern brustgestützt",3,8,12,"Rücken"],["Beinpresse",3,8,12,"Quadrizeps"],["Beinbeuger sitzend",2,10,15,"Beinbeuger"],["Seitheben Kabel",2,12,20,"Schulter"],["Bizepscurls Kurzhantel",2,10,15,"Bizeps"],["Trizepsdrücken Kabel",2,10,15,"Trizeps"],["Wadenheben stehend",2,12,20,"Waden"]],
+B:[["Hackenschmidt-Kniebeugen",3,8,12,"Quadrizeps"],["Latzug zur Brust",3,8,12,"Rücken"],["Schrägbankdrücken Kurzhantel",3,8,12,"Brust"],["Rumänisches Kreuzheben",2,8,10,"Beinbeuger"],["Schulterdrücken Maschine",2,8,12,"Schulter"],["Bizepscurls Kabel",2,10,15,"Bizeps"],["Trizepsstrecken über Kopf Kabel",2,10,15,"Trizeps"],["Wadenheben sitzend",2,12,20,"Waden"],["Kabel-Crunches",2,12,15,"Bauch"]],
+C:[["Brustpresse Maschine",3,8,12,"Brust"],["Kabelrudern",3,8,12,"Rücken"],["Beinstrecker",3,10,15,"Quadrizeps"],["Beinbeuger liegend",3,10,15,"Beinbeuger"],["Hip Thrust",2,8,12,"Gesäß"],["Reverse Butterfly",2,12,20,"Schulter"],["Seitheben Maschine",2,12,20,"Schulter"],["Wadenheben sitzend",2,12,20,"Waden"],["Beinheben",2,12,15,"Bauch"],["Bizepscurls Kabel",2,10,15,"Bizeps"],["Trizepsdrücken Kabel",2,10,15,"Trizeps"]]
+};
+const KEY="irontrack_v1";
+let data=JSON.parse(localStorage.getItem(KEY)||'{"workouts":[],"body":[]}');
+let current=[];
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));}
+function showPage(id){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));if(id==="home")renderHome();if(id==="stats")renderStats();if(id==="profile")renderBody();}
+function renderPlan(){let p=document.getElementById("planSelect").value;document.getElementById("planTitle").textContent="Training "+p;current=plans[p].map(x=>({name:x[0],target:x[1],min:x[2],max:x[3],muscle:x[4],sets:Array.from({length:x[1]},()=>({weight:"",reps:"",rir:"2"}))}));document.getElementById("exerciseList").innerHTML=current.map((e,i)=>`<div class="exercise"><div class="exercise-head"><div class="exercise-name">${e.name}</div><span class="tag">${e.target} Sätze · ${e.min}–${e.max} Wdh.</span></div><div class="fields">${e.sets.map((s,j)=>`<div class="field"><label>SATZ ${j+1} · KG</label><input inputmode="decimal" type="number" step=".5" id="w${i}_${j}" placeholder="kg"></div>`).join("")}</div><div class="fields">${e.sets.map((s,j)=>`<div class="field"><label>WIEDERHOLUNGEN</label><input inputmode="numeric" type="number" min="1" id="r${i}_${j}" placeholder="${e.min}–${e.max}"></div>`).join("")}</div><div class="fields">${e.sets.map((s,j)=>`<div class="field"><label>RIR</label><select id="q${i}_${j}"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>`).join("")}</div><div class="small" id="hint${i}" style="margin-top:8px">Ziel: ${e.min}–${e.max} Wdh. · erst Wiederholungen, dann Gewicht steigern.</div></div>`).join("");}
+function saveWorkout(){let p=document.getElementById("planSelect").value,ex=[];current.forEach((e,i)=>{let sets=[];e.sets.forEach((s,j)=>{let w=Number(document.getElementById(`w${i}_${j}`).value),r=Number(document.getElementById(`r${i}_${j}`).value),q=Number(document.getElementById(`q${i}_${j}`).value);if(w>0&&r>0)sets.push({weight:w,reps:r,rir:q});});if(sets.length)ex.push({name:e.name,muscle:e.muscle,min:e.min,max:e.max,sets});});if(!ex.length){alert("Bitte mindestens einen vollständigen Satz mit Gewicht und Wiederholungen eintragen.");return;}data.workouts.push({id:Date.now(),date:document.getElementById("workoutDate").value||new Date().toISOString().slice(0,10),plan:p,duration:Number(document.getElementById("duration").value)||null,exercises:ex});persist();alert("Training gespeichert.");renderHome();showPage("home");}
+function renderHome(){let ws=data.workouts,total=ws.reduce((a,w)=>a+w.exercises.reduce((b,e)=>b+e.sets.length,0),0);document.getElementById("totalSessions").textContent=ws.length;document.getElementById("totalSets").textContent=total;let last=ws.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];document.getElementById("lastWorkout").textContent=last?new Date(last.date+"T12:00:00").toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}):"–";let now=new Date(),monday=new Date(now);monday.setDate(now.getDate()-(now.getDay()+6)%7);let count=ws.filter(w=>new Date(w.date+"T12:00:00")>=monday).length;document.getElementById("weekSessions").textContent=Math.min(count,3)+"/3";document.getElementById("recent").innerHTML=last?ws.slice().sort((a,b)=>b.id-a.id).slice(0,4).map(w=>`<div class="exercise"><b>${w.date} · Training ${w.plan}</b><div class="small">${w.exercises.length} Übungen · ${w.exercises.reduce((a,e)=>a+e.sets.length,0)} Arbeitssätze</div></div>`).join(""):'Noch keine Trainings gespeichert.';document.getElementById("nextWorkout").textContent="Training "+(["A","B","C"][ws.length%3])+" · Ganzkörper";}
+function allExerciseNames(){return [...new Set(data.workouts.flatMap(w=>w.exercises.map(e=>e.name)))].sort();}
+function renderStats(){let names=allExerciseNames();let sel=document.getElementById("chartExercise");let old=sel.value;sel.innerHTML=names.map(n=>`<option>${n}</option>`).join("");if(names.includes(old))sel.value=old;drawChart();let vol={};data.workouts.forEach(w=>w.exercises.forEach(e=>vol[e.muscle]=(vol[e.muscle]||0)+e.sets.length));document.getElementById("volume").innerHTML=Object.keys(vol).length?Object.entries(vol).map(([m,n])=>`<div style="margin:12px 0"><div class="exercise-head"><span>${m}</span><b>${n} Sätze</b></div><div class="bar"><i style="width:${Math.min(100,n/12*100)}%"></i></div></div>`).join(""):'<div class="empty">Noch keine Daten vorhanden.</div>';document.getElementById("history").innerHTML=data.workouts.length?data.workouts.slice().sort((a,b)=>b.id-a.id).map(w=>`<div class="exercise"><b>${w.date} · Training ${w.plan}</b><div class="small">${w.exercises.map(e=>e.name+" ("+e.sets.map(s=>s.weight+"×"+s.reps).join(", ")+")").join(" · ")}</div></div>`).join(""):'<div class="empty">Noch keine Trainings gespeichert.</div>';}
+function drawChart(){let c=document.getElementById("chart"),ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);let name=document.getElementById("chartExercise").value;let pts=[];data.workouts.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(w=>w.exercises.filter(e=>e.name===name).forEach(e=>{let best=Math.max(...e.sets.map(s=>s.weight*(1+s.reps/30)));pts.push({date:w.date,val:best});}));ctx.strokeStyle="#ff762e";ctx.lineWidth=4;ctx.fillStyle="#f4f5f5";ctx.font="14px sans-serif";if(!pts.length){ctx.fillText("Nach dem ersten Training erscheinen hier deine Werte.",18,110);return;}let min=Math.min(...pts.map(p=>p.val)),max=Math.max(...pts.map(p=>p.val));if(max===min){min*=.95;max*=1.05;}pts.forEach((p,i)=>{let x=35+(c.width-70)*(pts.length===1?.5:i/(pts.length-1)),y=190-(p.val-min)/(max-min)*145;if(i){let prev=pts[i-1],px=35+(c.width-70)*((i-1)/(Math.max(1,pts.length-1))),py=190-(prev.val-min)/(max-min)*145;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(x,y);ctx.stroke();}ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fill();ctx.fillText(p.val.toFixed(1)+" kg",Math.min(x+8,c.width-90),y-12);});}
+function saveBody(){let x={date:new Date().toISOString().slice(0,10),weight:Number(document.getElementById("bodyWeight").value)||null,waist:Number(document.getElementById("waist").value)||null,sleep:Number(document.getElementById("sleep").value)||null};if(!x.weight&&!x.waist&&!x.sleep){alert("Bitte mindestens einen Wert eintragen.");return;}data.body.push(x);persist();renderBody();alert("Körperdaten gespeichert.");}
+function renderBody(){document.getElementById("bodyHistory").innerHTML=data.body.slice().reverse().slice(0,8).map(x=>`${x.date}: ${x.weight?x.weight+" kg · ":""}${x.waist?x.waist+" cm Umfang · ":""}${x.sleep?x.sleep+" Std. Schlaf":""}`).join("<br>")||"Noch keine Körperdaten gespeichert.";}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="iron-track-sicherung.json";a.click();URL.revokeObjectURL(a.href);}
+function importData(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.workouts)||!Array.isArray(x.body))throw Error();if(confirm("Vorhandene Daten durch Sicherung ersetzen?")){data=x;persist();renderHome();renderBody();alert("Import erfolgreich.");}}catch(e){alert("Datei konnte nicht gelesen werden.");}};r.readAsText(f);}
+function clearData(){if(confirm("Wirklich alle Trainings- und Körperdaten auf diesem Gerät löschen? Vorher ggf. exportieren.")){data={workouts:[],body:[]};persist();renderHome();renderStats();renderBody();alert("Lokale Daten gelöscht.");}}
+document.getElementById("workoutDate").value=new Date().toISOString().slice(0,10);renderPlan();renderHome();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
