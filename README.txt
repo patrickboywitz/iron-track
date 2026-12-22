@@ -1,20 +1,16 @@
-IRON TRACK – Offline Edition (Version 1.0)
+IRON TRACK – iPhone PWA v2
 
-Enthalten:
-- Trainingsplan A/B/C
-- Satzprotokoll mit Gewicht, Wiederholungen und RIR
-- Trainingshistorie
-- Volumenübersicht nach Muskelgruppen
-- Krafttrend (geschätztes 1RM)
-- Körperdaten
-- JSON-Export und -Import
-- Offline-Caching nach dem ersten Laden
+Neu in Version 2:
+- Übungen in Training A, B und C austauschen
+- Alternative aus einer Übungsliste wählen oder eigene Übung eintragen
+- Übungsänderungen werden lokal gespeichert und bleiben je Trainingstag erhalten
+- Notizfeld zu jeder Übung; Notizen werden mit dem Training gespeichert
+- Neues App-Icon mit dunklem Design und orangefarbenem Hantelmotiv
 
-WICHTIG:
-Für die Installation als PWA auf iPhone muss diese statische Website einmalig unter HTTPS bereitgestellt werden.
-Die Trainingsdaten werden danach lokal im Browser gespeichert. Das Hosting stellt nur die App-Dateien bereit, nicht deine Trainingsprotokolle.
-Öffne die HTTPS-Adresse in Safari > Teilen > Zum Home-Bildschirm.
-Für lokale Nutzung ohne Hosting kann index.html direkt im Browser geöffnet werden, aber PWA-Installation und Offline-Service-Worker sind dann nicht zuverlässig verfügbar.
+Installation / Aktualisierung:
+1. Die Dateien im Stammverzeichnis des GitHub-Repositorys ersetzen bzw. ergänzen.
+2. GitHub Pages veröffentlicht die Änderungen automatisch.
+3. Die bestehende Web-App danach in Safari neu laden. Falls alte Inhalte angezeigt werden, Safari schließen und erneut öffnen.
 
 Datenspeicherung:
-localStorage auf dem Gerät. Regelmäßig über Profil > Daten exportieren sichern.
+Trainingsdaten, Übungsänderungen und Notizen bleiben lokal im Browser (localStorage). Es gibt keine Cloud-Synchronisierung. Vor größeren Änderungen eine JSON-Sicherung über Profil > Daten exportieren.
